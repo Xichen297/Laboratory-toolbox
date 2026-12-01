@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}arXiv Paper Library — Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>arXiv Paper Library</h1>
+    <p>Browse and search a curated collection of scientific papers from arXiv</p>
+    <form action="/papers" method="get" class="search-form">
+        <input type="text" name="q" placeholder="Search by title, author, or keyword..." autocomplete="off">
+        <button type="submit">Search</button>
+    </form>
+</section>
+
+<section class="stats-grid">
+    <a href="/papers" class="stat-card stat-card-link">
+        <div class="stat-number">{{ stats.total }}</div>
+        <div class="stat-label">Total Papers</div>
+    </a>
+    <a href="/authors" class="stat-card stat-card-link">
+        <div class="stat-number">{{ stats.author_count }}</div>
+        <div class="stat-label">Unique Authors</div>
+    </a>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.earliest[:4] if stats.earliest else '—' }}</div>
+        <div class="stat-label">Earliest Publication</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.latest[:4] if stats.latest else '—' }}</div>
+        <div class="stat-label">Latest Publication</div>
+    </div>
+</section>
+
+<section class="recent-papers">
+    <h2>Recently Added</h2>
+    <div class="paper-grid">
+        {% for paper in recent %}
+        <a href="/paper/{{ paper.id }}" class="paper-card">
+            <h3>{{ paper.title }}</h3>
+            <p class="paper-authors">
+                {% set author_list = paper.authors.split(',') %}
+                {% if author_list|length > 3 %}
+                    {{ author_list[:3]|join(', ') }} <em>et al.</em>
+                {% else %}
+                    {{ paper.authors }}
+                {% endif %}
+            </p>
+            <p class="paper-date">{{ paper.published[:10] }}</p>
+            <p class="paper-snippet">{{ paper.abstract[:200] }}{% if paper.abstract|length > 200 %}...{% endif %}</p>
+        </a>
+        {% endfor %}
+    </div>
+    <div class="view-all">
+        <a href="/papers" class="btn">View All Papers</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "6175:6175"
+    environment:
+      - DATABASE_URL=sqlite:////app/data/jobradar.db
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config

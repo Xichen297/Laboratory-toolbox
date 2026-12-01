@@ -1,0 +1,157 @@
+/* =========================
+   RSS 订阅按钮（头部圆形按钮，与颜色/主题/宠物按钮同风格）
+   ========================= */
+
+.rss-btn {
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.rss-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* =========================
+   RSS 订阅弹窗（CSS 变量跟随主题）
+   ========================= */
+
+.rss-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1600;
+    padding: 16px;
+}
+
+.rss-card {
+    background: var(--card-bg, #fff);
+    color: var(--text, #222);
+    border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    width: min(460px, 100%);
+    padding: 24px;
+}
+
+.rss-title {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+}
+
+.rss-desc {
+    margin: 0 0 14px;
+    font-size: 0.9rem;
+    opacity: 0.75;
+}
+
+.rss-url {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--border, rgba(0, 0, 0, 0.2));
+    border-radius: 8px;
+    background: var(--bg-soft, #f4f4f4);
+    color: var(--text, #222);
+    font-size: 0.85rem;
+    outline: none;
+}
+
+.rss-update {
+    margin: 10px 0 0;
+    font-size: 0.8rem;
+    opacity: 0.6;
+}
+
+.rss-error {
+    margin: 10px 0 0;
+    font-size: 0.82rem;
+    color: var(--danger, #c0392b);
+}
+
+.rss-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.rss-action {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1px solid var(--primary, #003b71);
+    border-radius: 8px;
+    background: var(--primary, #003b71);
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+
+.rss-action:hover {
+    opacity: 0.85;
+}
+
+.rss-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/*
+  链接按钮（打开RSS地址）。
+  必须写成 .rss-modal .rss-action-link 提高特异性：本组件挂在头部 .site-header nav 内，
+  main.css 的 .site-header nav a（color 白色，特异性 (0,2,2)）会覆盖此处 color，
+  导致白字白底看不见。同时恢复被 .site-header nav a 覆盖的 padding / border-radius / font-size。
+
+  hover 规则同样需要更高特异性：.site-header nav a:hover 会把颜色/背景渐变至白色，
+  这里明确保持主题色不变（用户要求 hover 时不改色）。
+*/
+.rss-modal .rss-action-link {
+    background: none;
+    color: var(--primary, #003b71);
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rss-modal .rss-action-link:hover {
+    background: none;
+    color: var(--primary, #003b71);
+    text-decoration: none;
+}
+
+.rss-action-close {
+    background: none;
+    border-color: var(--border, rgba(0, 0, 0, 0.25));
+    color: var(--text, #222);
+}
+
+/* 弹窗淡入淡出 */
+.rss-fade-enter-active,
+.rss-fade-leave-active {
+    transition: opacity 0.2s ease;
+}
+
+.rss-fade-enter-from,
+.rss-fade-leave-to {
+    opacity: 0;
+}

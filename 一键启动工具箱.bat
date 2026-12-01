@@ -1,0 +1,3 @@
+@echo off
+set "TOOLBOX_ROOT=%~dp0"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$root=$env:TOOLBOX_ROOT.TrimEnd('\'); $d=Get-ChildItem -LiteralPath $root -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'tools.js') } | Select-Object -First 1; if(-not $d){ Write-Host 'Tools directory not found'; exit 1 }; $exe=Get-ChildItem -LiteralPath $d.FullName -Filter *.exe | Select-Object -First 1; if(-not $exe){ Write-Host 'Launcher not found'; exit 1 }; Start-Process -WindowStyle Hidden -FilePath $exe.FullName -ArgumentList '--start' -WorkingDirectory $d.FullName"

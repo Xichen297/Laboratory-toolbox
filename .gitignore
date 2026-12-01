@@ -1,0 +1,83 @@
+﻿# Portable runtime
+_runtime/
+_portable_build/
+
+# Python environments
+**/.venv/
+**/venv/
+**/env/
+
+# Python cache
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+*.tsbuildinfo
+
+# Node dependencies and build output
+**/node_modules/
+**/dist/
+**/.verify-shots/
+
+# Secrets and local environment
+**/.env
+**/.env.*
+!**/.env.example
+**/ieee_cookies*.txt
+**/*.stale
+
+# Logs and temporary files
+*.log
+**/logs/
+**/temp/
+**/tmp/
+*.bak
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Databases (paper metadata, job records, SQLite state)
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated / personal project data
+000文献助手/paper/
+000文献助手/vector_db/
+000文献助手/Obsidian笔记/
+000文献助手/db/
+000文献助手/_pdf_test/
+000文献助手/_cookie_test/
+000文献助手/check_topic_cleanup_report.json
+000文献助手/学习.md
+000文献助手/记录.md
+000文献助手/llm_config copy.json
+000就业助手/data/
+
+# Large model weights, archives and binary documents
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.rar
+*.zip
+*.7z
+*.vsdx
+
+# Compiled launchers (rebuild from the included .cs sources)
+*.exe
+000实验室工具箱/启动器/
+
+# Local IDE / assistant state
+**/.claude/
+**/.claude-notify-signals/
+**/.vscode/
+**/.idea/
+# Mangled notification-signal files created by a local hook
+C*Usersdell*
+
+# Deprecated code
+**/废弃/

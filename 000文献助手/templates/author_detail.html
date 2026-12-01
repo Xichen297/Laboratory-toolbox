@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ author_name }} — Author{% endblock %}
+
+{% block content %}
+<div class="author-detail-header">
+    <a href="/authors" class="back-link">&larr; All Authors</a>
+    <h1>{{ author_name }}</h1>
+    <p>{{ papers|length }} paper{% if papers|length != 1 %}s{% endif %}</p>
+</div>
+
+{% if papers %}
+<div class="paper-list">
+    {% for paper in papers %}
+    <a href="/paper/{{ paper.id }}" class="paper-item">
+        <h3>{{ paper.title }}</h3>
+        <p class="meta">
+            <span class="paper-authors">{{ paper.authors }}</span>
+            <span class="paper-date">{{ paper.published[:10] if paper.published else '' }}</span>
+        </p>
+        <p class="abstract">{{ paper.abstract[:250] }}{% if paper.abstract|length > 250 %}...{% endif %}</p>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No papers found for this author.</p>
+</div>
+{% endif %}
+{% endblock %}

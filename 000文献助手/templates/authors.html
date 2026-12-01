@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Authors{% endblock %}
+
+{% block content %}
+<div class="authors-header">
+    <h1>Authors</h1>
+    <p>{{ author_papers|length }} authors found</p>
+</div>
+
+<div class="authors-grid">
+    {% for author, papers in author_papers.items() %}
+    <div class="author-card-wrapper">
+        <a href="/author/{{ author|urlencode }}" class="author-card">
+            <div class="stack-visual">
+                {% set count = papers|length %}
+                {% set layers = [count, 4]|min %}
+                {% for i in range(layers) %}
+                <div class="stack-bg" style="
+                    top: {{ (3 - i) * 4 }}px;
+                    left: {{ (3 - i) * 4 }}px;
+                    right: {{ (3 - i) * 4 }}px;
+                    bottom: {{ (3 - i) * -4 }}px;
+                    z-index: {{ i }};
+                    opacity: {{ 0.25 + i * 0.18 }};
+                "></div>
+                {% endfor %}
+                <div class="stack-front">
+                    <span class="author-name">{{ author }}</span>
+                    <span class="author-count">{{ count }} paper{% if count > 1 %}s{% endif %}</span>
+                </div>
+            </div>
+        </a>
+        <div class="author-popup">
+            <a href="/author/{{ author|urlencode }}" class="popup-author-link">
+                {{ author }}'s Page &rarr;
+            </a>
+            <div class="popup-papers">
+                {% for paper in papers %}
+                <a href="/paper/{{ paper.id }}" class="popup-paper-card">
+                    <div class="pp-title">{{ paper.title }}</div>
+                    <div class="pp-date">{{ paper.published[:10] if paper.published else '' }}</div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var wrappers = document.querySelectorAll('.author-card-wrapper');
+    var currentOpen = null;
+    var leaveTimer = null;
+
+    function openPopup(wrapper) {
+        if (currentOpen === wrapper) return;
+        if (currentOpen) {
+            currentOpen.classList.remove('popup-open');
+        }
+        currentOpen = wrapper;
+        wrapper.classList.add('popup-open');
+    }
+
+    function closePopup() {
+        if (!currentOpen) return;
+        currentOpen.classList.remove('popup-open');
+        currentOpen = null;
+    }
+
+    function scheduleClose() {
+        if (leaveTimer) clearTimeout(leaveTimer);
+        leaveTimer = setTimeout(closePopup, 100);
+    }
+
+    wrappers.forEach(function (wrapper) {
+        wrapper.addEventListener('mouseenter', function () {
+            if (leaveTimer) {
+                clearTimeout(leaveTimer);
+                leaveTimer = null;
+            }
+            openPopup(wrapper);
+        });
+
+        wrapper.addEventListener('mouseleave', function () {
+            scheduleClose();
+        });
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closePopup();
+    });
+})();
+</script>
+{% endblock %}

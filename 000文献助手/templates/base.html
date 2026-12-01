@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}arXiv Paper Library{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <a href="/" class="logo">arXiv Paper Library</a>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/papers">Browse Papers</a>
+                <a href="/authors">Authors</a>
+                <span class="header-btns">
+                    <button class="color-btn" id="colorBtn" title="Change accent color" aria-label="Change accent color">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/>
+                            <path d="M8 1a7 7 0 0 1 0 14" fill="currentColor" opacity="0.4"/>
+                            <path d="M8 1a7 7 0 0 0 0 14" fill="currentColor" opacity="0.2"/>
+                            <circle cx="8" cy="8" r="2.5" fill="currentColor"/>
+                        </svg>
+                    </button>
+                    <button class="theme-toggle" id="themeToggle" title="Toggle dark/light theme" aria-label="Toggle theme">☀️</button>
+                    <button class="pet-btn" id="petBtn" title="Desktop pets" aria-label="Desktop pets">🐾</button>
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Color accent popover -->
+    <div class="color-popover" id="colorPopover">
+        <h4>Accent Color</h4>
+        <div class="swatch-grid" id="swatchGrid">
+            <div class="swatch" data-accent="blue" style="background:#003b71" title="Blue"></div>
+            <div class="swatch" data-accent="teal" style="background:#006d6f" title="Teal"></div>
+            <div class="swatch" data-accent="green" style="background:#1b6d30" title="Green"></div>
+            <div class="swatch" data-accent="purple" style="background:#5c2d91" title="Purple"></div>
+            <div class="swatch" data-accent="orange" style="background:#c75100" title="Orange"></div>
+            <div class="swatch" data-accent="rose" style="background:#a3173b" title="Rose"></div>
+        </div>
+    </div>
+
+    <!-- Pet popover -->
+    <div class="pet-popover" id="petPopover">
+        <h4>Desktop Pets</h4>
+        <label class="pet-option" id="petOptCat">
+            <span class="pet-emoji">🐈</span>
+            <span class="pet-label">Cat</span>
+            <input type="checkbox" checked>
+            <span class="pet-switch"></span>
+        </label>
+        <label class="pet-option" id="petOptMonkey">
+            <span class="pet-emoji">🐒</span>
+            <span class="pet-label">Monkey</span>
+            <input type="checkbox" checked>
+            <span class="pet-switch"></span>
+        </label>
+    </div>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; 2026 arXiv Paper Library. Data sourced from arXiv API.</p>
+        </div>
+    </footer>
+
+    <!-- Desktop pets -->
+    <div class="desk-pet desk-cat" id="deskCat">🐈</div>
+    <div class="desk-pet desk-monkey" id="deskMonkey">🐒</div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

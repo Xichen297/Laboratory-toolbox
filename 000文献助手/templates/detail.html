@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ paper.title }}{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+    <a href="javascript:history.back()" class="back-link">&larr; Back</a>
+
+    <article class="paper-detail">
+        <header>
+            <h1>{{ paper.title }}</h1>
+        </header>
+
+        <div class="meta-section">
+            <div class="meta-row">
+                <span class="label">Authors</span>
+                <span class="value">
+                    {% for author in paper.authors.split(',') %}
+                    <span class="author-tag">{{ author.strip() }}</span>
+                    {% endfor %}
+                </span>
+            </div>
+            <div class="meta-row">
+                <span class="label">Published</span>
+                <span class="value">{{ paper.published }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="label">Added to Library</span>
+                <span class="value">{{ paper.created_time if paper.created_time else 'N/A' }}</span>
+            </div>
+            {% if paper.categories %}
+            <div class="meta-row">
+                <span class="label">Categories</span>
+                <span class="value">
+                    {% for cat in paper.categories.split() %}
+                    <span class="category-tag">{{ cat }}</span>
+                    {% endfor %}
+                </span>
+            </div>
+            {% endif %}
+            <div class="meta-row">
+                <span class="label">arXiv ID</span>
+                <span class="value">{{ paper.arxiv_id }}</span>
+            </div>
+            <div class="meta-row">
+                <span class="label">arXiv URL</span>
+                <span class="value"><a href="{{ paper.arxiv_url }}" target="_blank" class="mono-link">{{ paper.arxiv_url }}</a></span>
+            </div>
+            {% if paper.pdf_url %}
+            <div class="meta-row">
+                <span class="label">PDF URL</span>
+                <span class="value"><a href="{{ paper.pdf_url }}" target="_blank" class="mono-link">{{ paper.pdf_url }}</a></span>
+            </div>
+            {% endif %}
+            <div class="meta-row">
+                <span class="label">Status</span>
+                <span class="value">
+                    <span class="status-badge status-{{ paper.status or 'active' }}">{{ paper.status or 'active' }}</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="{{ paper.arxiv_url }}" target="_blank" class="btn btn-outline">View on arXiv</a>
+            {% if pdf_available %}
+            <a href="/paper/{{ paper.id }}/pdf" target="_blank" class="btn btn-primary">Open PDF</a>
+            <a href="/paper/{{ paper.id }}/pdf" download class="btn btn-outline">Download PDF</a>
+            {% else %}
+            <span class="btn btn-disabled" title="PDF not available locally">PDF Unavailable</span>
+            {% endif %}
+        </div>
+
+        <section class="abstract-section">
+            <h2>Abstract</h2>
+            <p>{{ paper.abstract }}</p>
+            <div class="abstract-stats">
+                {% set word_count = paper.abstract.split()|length if paper.abstract else 0 %}
+                <span>{{ word_count }} words</span>
+                <span>{{ paper.abstract|length if paper.abstract else 0 }} characters</span>
+            </div>
+        </section>
+
+        {% if pdf_available %}
+        <section class="pdf-viewer">
+            <h2>PDF Preview</h2>
+            <iframe src="/paper/{{ paper.id }}/pdf#toolbar=0" width="100%" height="800px"
+                    style="border: 1px solid var(--border); border-radius: 4px;"></iframe>
+        </section>
+        {% endif %}
+    </article>
+</div>
+{% endblock %}

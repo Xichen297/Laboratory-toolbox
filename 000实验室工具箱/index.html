@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>实验室工具箱</title>
+  <style>
+    :root {
+      --bg: #0f1420;
+      --card: #1a2130;
+      --line: #2a3347;
+      --text: #e8ecf4;
+      --muted: #8b96aa;
+      --accent: #5b8cff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(1200px 600px at 15% -10%, #1b2b4d 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      padding: 48px 24px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header { margin-bottom: 28px; }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 10px; font-size: 34px; }
+    .sub { color: var(--muted); margin: 0; font-size: 15px; }
+    .hint {
+      margin: 22px 0 30px;
+      padding: 12px 16px;
+      border: 1px solid #32405a;
+      border-radius: 10px;
+      background: rgba(91, 140, 255, 0.08);
+      color: #b9c7de;
+      font-size: 13.5px;
+      line-height: 1.7;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: #3f4d6b; }
+    .card .top { display: flex; align-items: flex-start; justify-content: space-between; }
+    .icon { font-size: 30px; line-height: 1; }
+    .tag {
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+    .card h2 { margin: 0; font-size: 19px; }
+    .card .subtitle { color: var(--accent); font-size: 12.5px; margin-top: 3px; }
+    .card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; flex: 1; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .port b { color: var(--text); font-weight: 600; }
+    a.enter {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      color: #fff;
+      background: var(--accent);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      transition: filter 0.15s ease;
+    }
+    a.enter:hover { filter: brightness(1.1); }
+    .card.placeholder {
+      border-style: dashed;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: var(--muted);
+      min-height: 190px;
+    }
+    .card.placeholder .plus { font-size: 28px; color: #45506a; }
+    footer {
+      margin-top: 28px;
+      color: #667188;
+      font-size: 12.5px;
+      line-height: 1.8;
+    }
+    footer code {
+      background: #1b2232;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 6px;
+      color: #a9b6cc;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">LAB TOOLBOX</div>
+      <h1>实验室工具箱</h1>
+      <p class="sub">我的实验室工具集合 · Demo 版，后期可继续扩展新工具</p>
+    </header>
+
+    <div class="hint">
+      使用说明：双击「工具箱启动器.exe」点一键启动，会按 <b>tools.js</b> 自动拉起三个工具并打开本页。
+      工具前端已广播到 WiFi，手机可用 <code>http://&lt;本机IP&gt;:5176</code> 打开本工具箱；后端只在仿真机本机运行。
+      工具未启动时点击卡片会打不开页面，属正常现象；改过端口请同步修改 <b>tools.js</b> 和 <b>端口配置.ini</b>。
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <footer>
+      新增工具：编辑 <code>tools.js</code>，往 <code>TOOLS</code> 数组里加一条配置即可，页面会自动多出一张卡片，启动器也会自动拉起它。
+      当前端口规划：工具箱 5176 · 文献管理助手 5173/6173 · 论文写作助手 5174/6174 · 就业信息汇总 5175/6175。
+    </footer>
+  </div>
+
+  <script src="tools.js"></script>
+  <script>
+    const grid = document.getElementById("grid");
+    // 用当前访问的主机名拼工具地址：本机打开是 localhost，
+    // 手机/其它 WiFi 设备打开是仿真机的局域网 IP，两种场景都能跳对。
+    const host = window.location.hostname || "localhost";
+    const toolUrl = (tool) => `http://${host}:${tool.port}`;
+
+    function cardHtml(tool) {
+      const url = toolUrl(tool);
+      return `
+        <div class="card">
+          <div class="top">
+            <div class="icon">${tool.icon}</div>
+            <span class="tag">${tool.tag}</span>
+          </div>
+          <div>
+            <h2>${tool.name}</h2>
+            <div class="subtitle">${tool.subtitle}</div>
+          </div>
+          <p>${tool.desc}</p>
+          <div class="meta">
+            <span class="port">前端 <b>:${tool.port}</b></span>
+            <span>后端 :${tool.backendPort}（仅本机）</span>
+          </div>
+          <a class="enter" href="${url}" target="_blank" rel="noopener">进入工具 →</a>
+        </div>`;
+    }
+
+    grid.innerHTML =
+      TOOLS.map(cardHtml).join("") +
+      `<div class="card placeholder">
+         <div class="plus">＋</div>
+         <div>预留工位</div>
+         <div>在 tools.js 里加一条配置，这里就会出现新工具</div>
+       </div>`;
+  </script>
+</body>
+</html>

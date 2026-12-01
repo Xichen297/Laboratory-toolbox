@@ -1,0 +1,23 @@
+{
+  "editor.foreground": "",
+  "editor.background": "",
+  "editorCursor.foreground": "",
+  "editor.selectionBackground": "#4fb2ec3e",
+  "editorLineNumber.foreground": "",
+  "editorLineNumber.activeForeground": "",
+  "editor.wordWrap": true,
+  "editor.mouseWheelZoom": true,
+  "editor.fontSize": 14,
+  "tokenColors": {
+    "heading": "#DCDCAA",
+    "bold": "#9CDCFE",
+    "italic": "#9CDCFE",
+    "inlineCode": "#CA8E76",
+    "codeBlock": "#CA8E76",
+    "math": "#B5CEA8",
+    "link": "#9CDCFE",
+    "quote": "#6A9955",
+    "listMarker": "#569CD6",
+    "comment": "#6A9955"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "_说明": "全工程 LLM 统一调度配置：修改此文件即可切换所有模块的服务商/地址/模型/密钥。优先级：代码显式参数 > 环境变量(LLM_PROVIDER/LLM_API_BASE/LLM_MODEL/LLM_API_KEY) > 本文件(tasks 覆盖 > providers) > server_config 服务器服务 > 内置 DeepSeek 默认。tasks 里只写需要覆盖的字段，未写的字段沿用所选 provider 的默认值。",
+  "_全工程切火山方舟": "把 default_provider 改为 ark，并在 providers.ark 填 api_key 和 model（方舟接入点 ID 形如 ep-xxxx，或模型名）",
+  "_仅某任务切方舟": "在对应 task 里加 \"provider\": \"ark\"（会覆盖 default_provider），其余任务不变",
+  "default_provider": "deepseek",
+  "providers": {
+    "deepseek": {
+      "base_url": "https://api.deepseek.com/v1",
+      "model": "deepseek-flash",
+      "api_key": ""
+    },
+    "ark": {
+      "base_url": "https://ark.cn-beijing.volces.com/api/plan/v3",
+      "model": "glm-5.3-flash",
+      "api_key": ""
+    },
+    "moonshot": {
+      "base_url": "https://api.moonshot.cn/v1",
+      "model": "moonshot-v1-32k",
+      "api_key": ""
+    },
+    "qwen": {
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen-plus",
+      "api_key": ""
+    },
+    "openai": {
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-4o-mini",
+      "api_key": ""
+    },
+    "zhipu": {
+      "base_url": "https://open.bigmodel.cn/api/paas/v4",
+      "model": "glm-5.3-flash",
+      "api_key": ""
+    }
+  },
+  "tasks": {
+    "paper_analysis": {},
+    "final_label": {},
+    "rag": {}
+  }
+}

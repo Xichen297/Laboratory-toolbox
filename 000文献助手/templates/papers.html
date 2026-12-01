@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Browse Papers{% if q %} — "{{ q }}"{% endif %}{% endblock %}
+
+{% block content %}
+<div class="papers-layout">
+    <aside class="sidebar">
+        <h3>Filters</h3>
+
+        {% if q or year_from or year_to or author_filter %}
+        <div class="active-filters">
+            <span class="filter-label">Active:</span>
+            {% if q %}
+            <a href="{{ url_for('papers', sort=sort, year_from=year_from, year_to=year_to, author_filter=author_filter, per_page=per_page) }}" class="filter-tag" title="Remove search">"{{ q[:30] }}{% if q|length > 30 %}...{% endif %}" &times;</a>
+            {% endif %}
+            {% if year_from or year_to %}
+            <a href="{{ url_for('papers', q=q, sort=sort, author_filter=author_filter, per_page=per_page) }}" class="filter-tag" title="Remove year filter">{{ year_from or '...' }} – {{ year_to or '...' }} &times;</a>
+            {% endif %}
+            {% if author_filter %}
+            <a href="{{ url_for('papers', q=q, sort=sort, year_from=year_from, year_to=year_to, per_page=per_page) }}" class="filter-tag" title="Remove author filter">Author: {{ author_filter[:20] }} &times;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="filter-group">
+            <h4>Year Range</h4>
+            <div class="year-range">
+                <input type="number" id="yearFrom" class="yr-input" placeholder="From" value="{{ year_from }}" min="1900" max="2099">
+                <span class="yr-sep">–</span>
+                <input type="number" id="yearTo" class="yr-input" placeholder="To" value="{{ year_to }}" min="1900" max="2099">
+            </div>
+            <button class="filter-apply-btn" id="applyYearBtn">Apply</button>
+        </div>
+
+        <div class="filter-group">
+            <h4>Author</h4>
+            <input type="text" id="authorInput" class="filter-text-input" placeholder="Author name..." value="{{ author_filter }}">
+            <button class="filter-apply-btn" id="applyAuthorBtn">Apply</button>
+        </div>
+
+        {% if top_authors %}
+        <div class="filter-group">
+            <h4>Popular Authors</h4>
+            <ul class="author-quick-list">
+                {% for name, count in top_authors[:15] %}
+                <li><a href="{{ url_for('papers', q=q, sort=sort, year_from=year_from, year_to=year_to, author_filter=name, per_page=per_page) }}">{{ name }} <span class="count">{{ count }}</span></a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <a href="/papers" class="clear-all-btn">Clear All Filters</a>
+    </aside>
+
+    <div class="main-content">
+        <div class="search-header">
+            <form action="/papers" method="get" class="search-bar" id="searchForm">
+                <input type="text" name="q" value="{{ q }}" placeholder="Search papers... (AND, OR, NOT, &quot;phrases&quot;, wildcard*)" autocomplete="off" id="searchInput">
+                <select name="sort" id="sortSelect" onchange="this.form.submit()">
+                    {% if q %}
+                    <option value="relevance" {% if sort=='relevance' %}selected{% endif %}>Relevance</option>
+                    {% endif %}
+                    <option value="newest" {% if sort=='newest' %}selected{% endif %}>Newest</option>
+                    <option value="oldest" {% if sort=='oldest' %}selected{% endif %}>Oldest</option>
+                    <option value="title" {% if sort=='title' %}selected{% endif %}>Title A-Z</option>
+                </select>
+                <input type="hidden" name="year_from" value="{{ year_from }}">
+                <input type="hidden" name="year_to" value="{{ year_to }}">
+                <input type="hidden" name="author" value="{{ author_filter }}">
+                {% if per_page != 20 %}
+                <input type="hidden" name="per_page" value="{{ per_page }}">
+                {% endif %}
+                <button type="submit">Search</button>
+            </form>
+            <p class="result-info">
+                {% if q or year_from or year_to or author_filter %}
+                    Found <strong>{{ total }}</strong> result(s)
+                    {% if q %} for "<strong>{{ q }}</strong>"{% endif %}
+                {% else %}
+                    Showing {{ total }} papers
+                {% endif %}
+                {% if q and total > 0 %}
+                <span class="search-tip">Sorted by relevance</span>
+                {% endif %}
+            </p>
+        </div>
+
+        {% if papers %}
+        <div class="paper-list">
+            {% for paper in papers %}
+            <a href="/paper/{{ paper.id }}" class="paper-item">
+                <h3>{{ paper.title }}</h3>
+                <p class="meta">
+                    <span class="paper-authors">
+                        {% set author_list = paper.authors.split(',') %}
+                        {% if author_list|length > 4 %}
+                            {{ author_list[:4]|join(', ') }} <em>et al.</em>
+                        {% else %}
+                            {{ paper.authors }}
+                        {% endif %}
+                    </span>
+                    <span class="paper-date">{{ paper.published[:10] if paper.published else '' }}</span>
+                </p>
+                <p class="abstract">{{ paper.abstract[:250] }}{% if paper.abstract|length > 250 %}...{% endif %}</p>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% set page_args = {'q': q, 'sort': sort, 'year_from': year_from, 'year_to': year_to, 'author': author_filter} %}
+        {% if per_page != 20 %}{% set _ = page_args.update({'per_page': per_page}) %}{% endif %}
+
+        {% if total_pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+            <a href="{{ url_for('papers', **dict(page_args, page=page-1)) }}" class="page-btn">&laquo; Prev</a>
+            {% endif %}
+
+            {% for p in range(1, total_pages + 1) %}
+                {% if p == page %}
+                <span class="page-btn active">{{ p }}</span>
+                {% elif p <= 3 or p > total_pages - 3 or (p >= page - 1 and p <= page + 1) %}
+                <a href="{{ url_for('papers', **dict(page_args, page=p)) }}" class="page-btn">{{ p }}</a>
+                {% elif p == 4 or p == total_pages - 3 %}
+                <span class="page-btn dots">...</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if page < total_pages %}
+            <a href="{{ url_for('papers', **dict(page_args, page=page+1)) }}" class="page-btn">Next &raquo;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="pagination-controls">
+            <form action="{{ url_for('papers') }}" method="get" class="page-jump-form">
+                {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+                {% if sort != 'relevance' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+                {% if year_from %}<input type="hidden" name="year_from" value="{{ year_from }}">{% endif %}
+                {% if year_to %}<input type="hidden" name="year_to" value="{{ year_to }}">{% endif %}
+                {% if author_filter %}<input type="hidden" name="author" value="{{ author_filter }}">{% endif %}
+                <label>Page <input type="number" name="page" min="1" max="{{ total_pages }}" value="{{ page }}" class="page-jump-input"></label>
+                <span class="page-total">/ {{ total_pages }}</span>
+                <button type="submit" class="page-btn page-go-btn">Go</button>
+            </form>
+
+            <form action="{{ url_for('papers') }}" method="get" class="per-page-form">
+                {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+                {% if sort != 'relevance' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+                {% if year_from %}<input type="hidden" name="year_from" value="{{ year_from }}">{% endif %}
+                {% if year_to %}<input type="hidden" name="year_to" value="{{ year_to }}">{% endif %}
+                {% if author_filter %}<input type="hidden" name="author" value="{{ author_filter }}">{% endif %}
+                <label>Per page
+                    <select name="per_page" onchange="this.form.submit()">
+                        <option value="10" {% if per_page==10 %}selected{% endif %}>10</option>
+                        <option value="20" {% if per_page==20 %}selected{% endif %}>20</option>
+                        <option value="50" {% if per_page==50 %}selected{% endif %}>50</option>
+                        <option value="100" {% if per_page==100 %}selected{% endif %}>100</option>
+                    </select>
+                </label>
+            </form>
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <p>No papers found.</p>
+            <a href="/papers" class="btn">Clear All Filters</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var searchForm = document.getElementById('searchForm');
+    var applyYearBtn = document.getElementById('applyYearBtn');
+    var applyAuthorBtn = document.getElementById('applyAuthorBtn');
+    var yearFrom = document.getElementById('yearFrom');
+    var yearTo = document.getElementById('yearTo');
+    var authorInput = document.getElementById('authorInput');
+
+    function applyFilters() {
+        var form = searchForm;
+        form.year_from.value = yearFrom ? yearFrom.value : '';
+        form.year_to.value = yearTo ? yearTo.value : '';
+        form.author.value = authorInput ? authorInput.value : '';
+        // Reset to page 1
+        var pageInput = form.querySelector('input[name="page"]');
+        if (pageInput) pageInput.value = 1;
+        form.submit();
+    }
+
+    if (applyYearBtn) {
+        applyYearBtn.addEventListener('click', function () {
+            applyFilters();
+        });
+        // Also apply on Enter in year inputs
+        [yearFrom, yearTo].forEach(function (el) {
+            if (el) el.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') applyFilters();
+            });
+        });
+    }
+
+    if (applyAuthorBtn) {
+        applyAuthorBtn.addEventListener('click', function () {
+            applyFilters();
+        });
+        if (authorInput) {
+            authorInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') applyFilters();
+            });
+        }
+    }
+})();
+</script>
+{% endblock %}

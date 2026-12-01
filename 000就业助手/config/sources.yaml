@@ -1,0 +1,100 @@
+# ============================================================
+# JobRadar 信息源配置
+# 新增信息源：在此文件添加一个条目，或新建 crawler/sources/xxx.py
+# ============================================================
+
+sources:
+  - id: dlmu
+    name: 大连海事大学就业信息网
+    enabled: true
+    type: dlmu
+    url: https://myjob.dlmu.edu.cn
+    interval: 60                 # 分钟
+    category: 校招
+    config:
+      sections:                  # 宣讲会 / 招聘信息 / 招聘会
+        - path: /teachin/index
+          kind: event
+          event_type: 宣讲会
+          pages: 3
+        - path: /campus/index
+          kind: job
+          category: 校招
+          pages: 3
+        - path: /jobfair/index
+          kind: event
+          event_type: 招聘会
+          pages: 1
+      detail: true               # 抓取招聘详情页补全职位信息
+      detail_concurrency: 4      # 详情页并发请求数
+      llm_enrich: false          # 详情页已是结构化数据，无需调用 LLM
+
+  - id: campus_recruit_hub
+    name: 27届校园招聘信息汇总
+    enabled: true
+    type: campus_recruit
+    url: http://101.132.173.68/campus/campus_recruit.html
+    interval: 360
+    category: 校招
+    config:
+      include_commercial: false  # 默认不收录页面中的“商业化”广告位
+      llm_enrich: false          # 页面自带结构化字段，无需调用 LLM
+
+  - id: demo
+    name: Demo就业信息源
+    enabled: true
+    type: demo
+    url: ""                      # demo 源无需真实 URL
+    interval: 60                 # 分钟
+    category: 校招
+    config:
+      count: 20                  # 生成模拟数据条数
+
+  # 示例：学校就业信息网（HTML 静态页）
+  - id: school
+    name: 学校就业信息网
+    enabled: false
+    type: html
+    url: ""
+    interval: 30
+    category: 校招
+    config:
+      list_selector: ".job-list li"      # 列表项选择器
+      title_selector: "a.title"          # 标题选择器
+      link_selector: "a.title"           # 链接选择器
+      date_selector: "span.date"         # 日期选择器
+      base_url: ""
+
+  # 示例：企业招聘 RSS 源
+  - id: company_rss
+    name: 企业招聘RSS
+    enabled: false
+    type: rss
+    url: ""
+    interval: 30
+    category: 校招
+
+  # 示例：API 源
+  - id: api_example
+    name: API信息源
+    enabled: false
+    type: api
+    url: ""
+    interval: 30
+    category: 校招
+    config:
+      headers: {}
+      params: {}
+
+  # 示例：动态网页（Playwright）
+  - id: dynamic_example
+    name: 动态网页信息源
+    enabled: false
+    type: playwright
+    url: ""
+    interval: 60
+    category: 校招
+    config:
+      list_selector: ""
+      title_selector: ""
+      link_selector: ""

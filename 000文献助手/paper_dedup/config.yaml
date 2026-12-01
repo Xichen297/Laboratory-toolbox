@@ -1,0 +1,56 @@
+# =========================
+# 论文去重模块配置
+# =========================
+# 所有阈值、权重、模型配置都在这里，代码中不写死。
+
+database:
+  # 去重模块独立数据库（相对本文件所在目录）
+  path: "papers_dedup.db"
+
+embedding:
+  # provider: none(禁用, 离线最省) | api(HTTP服务) | local(本地模型)
+  # local 会自动加载工程根目录的 Qwen3-Embedding-0.6B（复用 rag/embedding.py）
+  provider: "none"
+  api_url: ""
+  model_path: ""
+  use_api: false      # true=强制API / false=强制本地 / (留空)=自动探测
+  batch_size: 4
+  threshold: 0.90     # abstract 相似度阈值参考（评分权重见 dedup.weights）
+
+llm:
+  # LLM Verification（0.75~0.90 区间疑难案例才用）
+  # enabled: false 时不联网、跳过 LLM 判定
+  enabled: false
+  api_key: ""         # 留空则复用 rag/llm.py 的默认 DeepSeek key
+  base_url: ""
+  model: ""
+  temperature: 0.0
+
+dedup:
+  # 综合评分权重（缺失字段会重新归一化，不会机械填 0）
+  weights:
+    identifier: 1.00   # L1 命中直接短路，不参与加权
+    title: 0.35
+    author: 0.25
+    abstract: 0.30
+    year: 0.10
+
+  # 匹配阈值
+  thresholds:
+    auto_merge: 0.90       # >= 0.90 自动合并
+    llm_verify: 0.75       # 0.75~0.90 进入 LLM verification
+    title_candidate: 0.50  # L2 标题相似度低于此值不进入候选
+    l4_cosine: 0.60        # L4 abstract embedding 相似度参考线
+
+  # 标题相似度子权重
+  title_sim:
+    jaccard: 0.40
+    sequence: 0.35
+    tfidf: 0.25
+
+  # 作者相似度子权重
+  author_sim:
+    first_author: 0.50
+
+  # 候选筛选上限（标题粗筛取 top N）
+  candidate_limit: 20
